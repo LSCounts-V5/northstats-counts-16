@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Odometer Animated Hourly Timer</title>
+  <link href="../../../0/odometer1.css" rel="stylesheet">
+  <script src="../../../0/odometer.js"></script>
+  <style>
+    body {
+      background: #111;
+      color: white;
+      font-family: "roboto medium";
+      text-align: center;
+    }
+
+    .timer {
+      font-size: 60px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: -10px;
+    }
+
+    .time-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-left: 10px;padding-right: 10px;
+    }
+
+    .odometer {
+      font-size: 70px;
+      min-width: 80px;
+    }
+
+    .label {
+      font-size: 22px;
+      color: #aaa;
+      margin-top: 5px;
+    }
+
+
+    #seconds { color: red; }
+
+    
+    .h1 {font-size: 32px;font-weight: 500;}
+
+
+    .info {
+      font-size: 18px;
+      color: #ccc;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1 class="h1">Approximate Episode 7 COUNTDOWN!</h1>
+
+  <div class="timer">
+    <div class="time-section">
+      <div id="days" class="odometer">00</div>
+      <div class="label">Days</div>
+    </div>
+    <div>:</div>
+    <div class="time-section">
+      <div id="hours" class="odometer">00</div>
+      <div class="label">Hours</div>
+    </div>
+    <div>:</div>
+    <div class="time-section">
+      <div id="minutes" class="odometer">00</div>
+      <div class="label">Minutes</div>
+    </div>
+    <div>:</div>
+    <div class="time-section">
+      <div id="seconds" class="odometer">00</div>
+      <div class="label">Seconds</div>
+    </div>
+  </div>
+
+  <div id="endDateInfo" class="info"></div>
+
+  <script>
+    const dayEl = document.getElementById('days');
+    const hourEl = document.getElementById('hours');
+    const minuteEl = document.getElementById('minutes');
+    const secondEl = document.getElementById('seconds');
+    const endDateInfo = document.getElementById('endDateInfo');
+
+    // Set your target date/time here (in your timezone)
+    const targetDate = new Date('2025-09-24T17:00:00'); // October 14, 2025 at 2:00 PM
+
+    function getRemainingTime() {
+      const now = new Date();
+      let diff = Math.floor((targetDate - now) / 1000); // in seconds
+
+      if (diff <= 0) {
+        return { days: '00', hours: '00', minutes: '00', seconds: '00', finished: true };
+      }
+
+      const days = String(Math.floor(diff / 86400)).padStart(2, '0');
+      const hours = String(Math.floor((diff % 86400) / 3600)).padStart(2, '0');
+      const minutes = String(Math.floor((diff % 3600) / 60)).padStart(2, '0');
+      const seconds = String(diff % 60).padStart(2, '0');
+
+      return { days, hours, minutes, seconds, finished: false };
+    }
+
+    function updateTimer() {
+      const { days, hours, minutes, seconds, finished } = getRemainingTime();
+
+      dayEl.innerHTML = days;
+      hourEl.innerHTML = hours;
+      minuteEl.innerHTML = minutes;
+      secondEl.innerHTML = seconds;
+
+      const targetString = targetDate.toLocaleString('en-US', {
+        weekday: 'long',
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+        hour12: true,
+        timeZoneName: 'short'
+      });
+
+      endDateInfo.textContent = `(Confirmed) Release date: ${targetString}`;
+
+      if (finished) {
+        clearInterval(timerInterval);
+        endDateInfo.textContent = "Countdown complete!";
+      }
+    }
+
+    // Initial display
+    updateTimer();
+
+    // Update every second
+    const timerInterval = setInterval(updateTimer, 1000);
+  </script>
+</body>
+</html>

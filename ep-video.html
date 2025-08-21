@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+
+<html>
+  <head>
+
+  </head>
+  <body>
+    <video id="myVideo" autoplay muted playsinline style="width:100%;max-width:600px;filter: blur(14px)brightness(1);box-shadow: inset 0 0 30px 50px rgb(0,0,0,1);">
+  <source src="tadc epis/ep1.mp4" type="video/mp4">
+  <source src="tadc epis/ep2.mp4" type="video/mp4">
+  <source src="tadc epis/ep3.mp4" type="video/mp4">
+  <source src="tadc epis/ep4.mp4" type="video/mp4">
+  <source src="tadc epis/ep5.mp4" type="video/mp4">
+</video>
+
+<script>
+  const vid = document.getElementById("myVideo");
+
+  // Ensure autoplay starts (in case of timing issues)
+  window.addEventListener("load", () => {
+    vid.play().catch(err => {
+      console.warn("Autoplay blocked:", err);
+    });
+  });
+
+  // Replay when ended (manual loop)
+  vid.addEventListener("ended", () => {
+    vid.currentTime = 0;
+    vid.play();
+  });
+</script>
+  </body>
+</html>

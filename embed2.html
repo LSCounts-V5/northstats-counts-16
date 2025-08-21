@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+
+<html>
+  <head>
+    <link href="../../../0/odometer.css" rel="stylesheet">
+    <script src="../../../0/odometer.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+      body{color: white;background-color: black;font-family: "roboto medium";font-weight: 400;}
+      .card{text-align: center;align-content: center;}
+      .card1{margin-top: 5px;}
+      .card2{margin-top: 0px;margin-left: -0px;}
+      .card3{margin-top:-250px;}
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <img src="avatar.png" style="border-radius: 8px;height:55px;width:55px;z-index: 1000;position: sticky;" id="avatar">
+      <div class="card1">
+        <span style="font-size:40px;z-index: 1000;position: sticky;text-shadow: 0 0 5px black, 0 0 10px black;" id="name" onclick="search()">Loading channel..</span>
+        <div class="card2">
+          <span style="font-size: 100px;z-index: 1000;position: sticky;text-shadow: 0 0 5px black, 0 0 10px black;" id="count" class="odometer">0</span>
+        </div>
+      </div>
+      <div class="card3">
+        <canvas id="countChart" style="width: 103%; max-width: 1920px; height: 260px; margin: auto;border-radius: 12px;"></canvas>
+      </div>
+    </div>
+  </body>
+  <script>
+const urlParams = new URLSearchParams(window.location.search);
+    var id = urlParams.get("id") || "UCVKChdTNU4tiSVv0-HL3J3w";
+    var count = 0;
+
+     fetch(`https://mixerno.space/api/youtube-channel-counter/user/${id}`)
+  .then((res) => res.json())
+  .then((data) => {
+    const nameEl = document.getElementById("name");
+    const avatarEl = document.getElementById("avatar");
+
+    nameEl.textContent = data.user[0].count;
+    avatarEl.crossOrigin = "anonymous";
+    avatarEl.src = data.user[1].count;
+
+    avatarEl.onload = () => {
+  const dominantRGB = getDominantColor(avatarEl);
+  const [r, g, b] = dominantRGB;
+  const darkRGB = darkenColor(dominantRGB, 0.15);
+
+  const color = `rgb(${r}, ${g}, ${b})`;
+  const fill = `rgba(${darkRGB[0]}, ${darkRGB[1]}, ${darkRGB[2]}, 0.8)`;
+
+  nameEl.style.color = color;
+
+  const newGradient = ctx.createLinearGradient(0, 0, 0, 260);
+  newGradient.addColorStop(0, fill);
+  newGradient.addColorStop(1, "rgba(0,0,0,0.4)");
+
+  countChart.data.datasets[0].borderColor = color;
+  countChart.data.datasets[0].backgroundColor = newGradient;
+  countChart.update();
+  };
+  });
+
+      function data() {
+      fetch(`https://subscribercount.app/api/get?platform=youtube&type=channel&id=${id}`)
+        .then((res) => res.json())
+        .then((data) => {
+          console.log(data);
+          count = data.estSubCount;
+        });
+    }
+
+    function render() {
+  document.getElementById("count").innerHTML = count;
+
+};
+
+
+    function render1() {
+  const now = new Date().toLocaleTimeString();
+  if (chartData.labels.length >= 3600) {
+    chartData.labels.shift();
+    chartData.datasets[0].data.shift();
+  }
+  chartData.labels.push(now);
+  chartData.datasets[0].data.push(count);
+  countChart.update();
+};
+
+    const ctx = document.getElementById("countChart").getContext("2d");
+const gradient = ctx.createLinearGradient(0, 0, 0, 260);
+gradient.addColorStop(0, "rgba(255, 255, 255, 0.8)");
+gradient.addColorStop(1, "rgba(255, 255, 255, 0)");
+
+const chartData = {
+  labels: [],
+  datasets: [{
+    label: "Subscriber Count",
+    data: [],
+    fill: true,
+    backgroundColor: gradient,
+    borderColor: "white",
+    tension: 0.4,
+    pointRadius: 0
+  }]
+};
+
+const countChart = new Chart(ctx, {
+  type: "line",
+  data: chartData,
+  options: {
+    responsive: true,
+    animation: false,
+    scales: {
+      x: {
+        display: false
+      },
+      y: {
+        display: false
+      }
+    },
+    plugins: {
+      legend: {
+        display: false
+      }
+    }
+  }
+});
+
+    setInterval(() => {
+      data();
+      render();
+    }, 2000);
+
+    
+    setInterval(() => {
+      render1();
+    }, 5000);
+
+
+    function search() {
+  const prompt = window.prompt("Enter channel Name, ID, or URL.");
+  if (prompt) {
+    fetch(`https://livecounts.xyz/api/youtube-live-subscriber-count/search/${prompt}`)
+      .then((res) => res.json())
+      .then((data) => {
+        window.location.href = "?id=" + data.results[0].id;
+        idName = data.results[0].id;
+        genGraph();
+      });
+  }
+};
+
+function darkenColor([r, g, b], percent = 0.35) {
+  return [
+    Math.floor(r * (1 - percent)),
+    Math.floor(g * (1 - percent)),
+    Math.floor(b * (1 - percent))
+  ];
+}
+function getDominantColor(img) {
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+  canvas.width = img.naturalWidth;
+  canvas.height = img.naturalHeight;
+  ctx.drawImage(img, 0, 0);
+
+  const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+  const colorCount = {};
+
+  for (let i = 0; i < imageData.length; i += 4) {
+    const r = imageData[i];
+    const g = imageData[i + 1];
+    const b = imageData[i + 2];
+    const a = imageData[i + 3];
+
+    if (a < 128) continue; // ignore transparent
+    if (r < 95 || g < 95 || b < 95) continue; // too dark
+    if (r > 225 || g > 225 || b > 225) continue; // too bright
+
+    const key = `${r},${g},${b}`;
+    colorCount[key] = (colorCount[key] || 0) + 1;
+  }
+
+  // Pick the most frequent color
+  let dominant = [255, 255, 255]; // default to white
+  let maxCount = 0;
+
+  for (const [color, count] of Object.entries(colorCount)) {
+    if (count > maxCount) {
+      maxCount = count;
+      dominant = color.split(",").map(Number);
+    }
+  }
+
+  return dominant;
+}
+  </script>
+</html>

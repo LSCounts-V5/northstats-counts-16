@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+
+<html>
+  <head>
+    <link href="../../../0/odometer.css" rel="stylesheet">
+    <script src="../../../0/odometer.js"></script>
+    <style>
+      body{color: white;background-color: black;font-family: "roboto medium";font-weight: 400;}
+      .card1{margin-top: -45px;margin-left:45px;}
+      .card2{margin-top: -3px;margin-left: -45px;}
+    </style>
+  </head>
+  <body>
+    <div>
+      <img src="avatar.png" style="border-radius: 8px;height:35px;width:35px;" id="avatar">
+      <div class="card1">
+        <span style="font-size:40px;" id="name" onclick="search()">Loading channel..</span>
+        <div class="card2">
+          <span style="font-size: 100px;" id="count" class="odometer">0</span>
+        </div>
+      </div>
+    </div>
+  </body>
+  <script>
+const urlParams = new URLSearchParams(window.location.search);
+    var id = urlParams.get("id") || "UCVKChdTNU4tiSVv0-HL3J3w";
+    var count = 0;
+
+    fetch(`https://mixerno.space/api/youtube-channel-counter/user/${id}`)
+      .then((res) => res.json())
+      .then((data) => {
+        document.getElementById("name").textContent = data.user[0].count;
+        document.getElementById("avatar").src = data.user[1].count;
+      });
+
+      function data() {
+      fetch(`https://subscribercount.app/api/get?platform=youtube&type=channel&id=${id}`)
+        .then((res) => res.json())
+        .then((data) => {
+          console.log(data);
+          count = data.estSubCount;
+        });
+    }
+
+    function render() {
+      document.getElementById("count").innerHTML = count;
+    };
+
+    setInterval(() => {
+      data();
+      render();
+    }, 2000);
+
+
+    function search() {
+  const prompt = window.prompt("Enter channel Name, ID, or URL.");
+  if (prompt) {
+    fetch(`https://livecounts.xyz/api/youtube-live-subscriber-count/search/${prompt}`)
+      .then((res) => res.json())
+      .then((data) => {
+        window.location.href = "?id=" + data.results[0].id;
+        idName = data.results[0].id;
+        genGraph();
+      });
+  }
+};
+  </script>
+</html>

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Odometer Animated Hourly Timer</title>
+  <link href="../../../0/odometer1.css" rel="stylesheet">
+  <script src="../../../0/odometer.js"></script>
+  <style>
+    body {
+      background: #111;
+      color: white;
+      font-family: "roboto medium";
+      text-align: center;
+    }
+
+    .timer {
+      font-size: 60px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: -10px;
+    }
+
+    .time-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-left: 10px;padding-right: 10px;
+    }
+
+    .odometer {
+      font-size: 70px;
+      min-width: 80px;
+    }
+
+    .label {
+      font-size: 22px;
+      color: #aaa;
+      margin-top: 5px;
+    }
+
+
+    #seconds { color: red; }
+
+    
+    .h1 {font-size: 32px;font-weight: 500;}
+
+
+    .info {
+      font-size: 24px;
+      color: #ccc;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1 class="h1">Approximate Episode 79 (Part 2) COUNTDOWN!</h1>
+
+  <div class="timer">
+    <div class="time-section">
+      <div id="days" class="odometer">00</div>
+      <div class="label">Days</div>
+    </div>
+    <div>:</div>
+    <div class="time-section">
+      <div id="hours" class="odometer">00</div>
+      <div class="label">Hours</div>
+    </div>
+    <div>:</div>
+    <div class="time-section">
+      <div id="minutes" class="odometer">00</div>
+      <div class="label">Minutes</div>
+    </div>
+    <div>:</div>
+    <div class="time-section">
+      <div id="seconds" class="odometer">00</div>
+      <div class="label">Seconds</div>
+    </div>
+  </div>
+
+  <div id="endDateInfo" class="info"></div>
+
+  <script>
+      const dayEl = document.getElementById('days');
+  const hourEl = document.getElementById('hours');
+  const minuteEl = document.getElementById('minutes');
+  const secondEl = document.getElementById('seconds');
+  const endDateInfo = document.getElementById('endDateInfo');
+
+  // Duration in seconds for 20 minutes
+  const cycleSeconds = 20 * 60;
+
+  // Store when the cycle started
+  let cycleStart = new Date();
+
+  function getRemainingTime() {
+    const now = new Date();
+    let elapsed = Math.floor((now - cycleStart) / 1000);
+    let remaining = cycleSeconds - (elapsed % cycleSeconds);
+
+    const days = String(Math.floor(remaining / 86400)).padStart(2, '0');
+    const hours = String(Math.floor((remaining % 86400) / 3600)).padStart(2, '0');
+    const minutes = String(Math.floor((remaining % 3600) / 60)).padStart(2, '0');
+    const seconds = String(remaining % 60).padStart(2, '0');
+
+    return { days, hours, minutes, seconds };
+  }
+
+  function updateTimer() {
+    const { days, hours, minutes, seconds } = getRemainingTime();
+
+    dayEl.innerHTML = days;
+    hourEl.innerHTML = hours;
+    minuteEl.innerHTML = minutes;
+    secondEl.innerHTML = seconds;
+
+    endDateInfo.textContent = `Timer resets every 20 minutes`;
+  }
+
+  // Initial display
+  updateTimer();
+
+  // Update every second
+  setInterval(updateTimer, 1000);
+  </script>
+</body>
+</html>

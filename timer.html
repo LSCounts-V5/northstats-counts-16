@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Odometer Animated Hourly Timer</title>
+      <link href="../../../0/odometer1.css" rel="stylesheet">
+    <script src="../../../0/odometer.js"></script>
+  <style>
+    body {
+      background: #111;
+      color: white;
+      font-family: "roboto medium";
+      font-weight: 500;
+      text-align: center;
+    }
+
+    .timer {
+      font-size: 60px;
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .time-section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-left: 15px;padding-right: 15px;
+    }
+
+    .odometer {
+      font-size: 90px;
+      min-width: 80px;
+    }
+
+    .label {
+      font-size: 26px;
+      color: #aaa;
+      margin-top: 5px;
+    }
+
+    .h1 {font-size: 24px;font-weight: 500;}
+
+    #seconds{color:red;}
+  </style>
+</head>
+<body>
+
+  <h1 class="h1">The Amazing Digital Circus Episode 7 COUNTDOWN!</h1>
+  <span style="color: white;font-size: 25px;" ><span style="color: rgb(255, 62, 62);">Sub</span> + <span style="color: rgb(91, 255, 91);">Like</span> = <span style="color: rgb(255, 255, 86);">OUT NOW!</span></span>
+
+  <div class="timer">
+    <div class="time-section">
+      <div id="hours" class="odometer">00</div>
+      <div class="label">Hours</div>
+    </div>
+    <div>:</div>
+    <div class="time-section">
+      <div id="minutes" class="odometer">00</div>
+      <div class="label">Minutes</div>
+    </div>
+    <div>:</div>
+    <div class="time-section">
+      <div id="seconds" class="odometer">00</div>
+      <div class="label">Seconds</div>
+    </div>
+  </div>
+  <script>
+     const hourEl = document.getElementById('hours');
+    const minuteEl = document.getElementById('minutes');
+    const secondEl = document.getElementById('seconds');
+
+    function getRemainingTime() {
+        const now = new Date();
+        
+        // Total seconds passed in the current 20-minute cycle
+        const cycleSeconds = (now.getMinutes() % 20) * 60 + now.getSeconds();
+        
+        // Seconds left until the next reset
+        const remainingSeconds = 1200 - cycleSeconds;
+
+        const hours = String(Math.floor(remainingSeconds / 3600)).padStart(2, '0');
+        const minutes = String(Math.floor((remainingSeconds % 3600) / 60)).padStart(2, '0');
+        const seconds = String(remainingSeconds % 60).padStart(2, '0');
+
+        return { hours, minutes, seconds };
+    }
+
+    function updateTimer() {
+        const { hours, minutes, seconds } = getRemainingTime();
+
+        hourEl.innerHTML = hours;
+        minuteEl.innerHTML = minutes;
+        secondEl.innerHTML = seconds;
+    }
+
+    updateTimer();
+    setInterval(updateTimer, 1000);
+  </script>
+</body>
+</html>

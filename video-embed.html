@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <link href="../../../0/odometer.css" rel="stylesheet">
+    <script src="../../../0/odometer.js"></script>
+    <script src="https://code.iconify.design/iconify-icon/1.0.0-beta.3/iconify-icon.min.js"></script>
+    <style>
+      body{font-family: "roboto medium"; color: white;background-color: black;}
+      .card{text-align: right;float: right;}
+      .card1{margin-right: 50px;}
+    </style>
+  </head>
+
+  <body>
+    <div class="card">
+      <div class="card1">
+        <span id="count" style="font-size: 50px;margin-right: 5px;" class="odometer">0</span>
+        <iconify-icon icon="mdi:eye" style="font-size:50px;color: rgb(48, 140, 226);margin-top:5px;position: absolute;"></iconify-icon>
+      </div>
+      <div class="card1">
+        <span id="count1" style="font-size: 50px;margin-right: 5px;" class="odometer">0</span>
+        <iconify-icon icon="material-symbols:thumb-up" style="font-size:50px;color:rgb(62, 231, 113);margin-top:5px;position: absolute;"></iconify-icon>
+      </div>
+    </div>
+  </body>
+  <script>
+const urlParams = new URLSearchParams(window.location.search);
+    var id = urlParams.get("id") || "UCVKChdTNU4tiSVv0-HL3J3w";
+    var count = 0;
+
+    fetch(`https://mixerno.space/api/youtube-channel-counter/user/${id}`)
+      .then((res) => res.json())
+      .then((data) => {
+        document.getElementById("name").textContent = data.user[0].count;
+        document.getElementById("avatar").src = data.user[1].count;
+      });
+
+      function data() {
+      fetch(`https://subscribercount.app/api/get?platform=youtube&type=video&id=${id}`)
+        .then((res) => res.json())
+        .then((data) => {
+          console.log(data);
+          count = data.estViewCount;
+          count1 = data.total.likes;
+        });
+    }
+
+    function render() {
+      document.getElementById("count").innerHTML = count;
+      document.getElementById("count1").innerHTML = count1;
+    };
+
+    setInterval(() => {
+      data();
+      render();
+    }, 2000);
+
+
+    function search() {
+  const prompt = window.prompt("Enter channel Name, ID, or URL.");
+  if (prompt) {
+    fetch(`https://livecounts.xyz/api/youtube-live-subscriber-count/search/${prompt}`)
+      .then((res) => res.json())
+      .then((data) => {
+        window.location.href = "?id=" + data.results[0].id;
+        idName = data.results[0].id;
+        genGraph();
+      });
+  }
+};
+  </script>
+</html>

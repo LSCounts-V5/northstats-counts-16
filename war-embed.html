@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+
+<html>
+  <head>
+    <link href="../../../0/odometer.css" rel="stylesheet">
+    <script src="../../../0/odometer.js"></script>
+    <script src="https://code.iconify.design/iconify-icon/1.0.0-beta.3/iconify-icon.min.js"></script>
+    <style>
+      body{color: white;background-color: black;font-family: "roboto medium";font-weight: 400;}
+      .card1{margin-top: -50px;margin-left:0px;text-align: center;align-content: center;}
+      .card2{margin-top: -60px;margin-left: -45px;float: right;}
+      .card3{margin-top: -00px;margin-right: 0px;text-align: center;align-content: center;}
+    </style>
+  </head>
+  <body>
+      <span style="font-size: 45px;" id="name1" onclick="searchChannel('id1')">0</span>
+      <span style="font-size: 35px;margin-top:-20px; margin-left: 8px; color: rgb(151, 223, 142)" id="count1" class="odometer c1">0</span>
+      <div class="card1">
+        <img src="avatar.png" style="border-radius: 8px; height: 40px; width: 40px;" id="avatar1">
+        <span style="font-size: 45px;color: yellow; margin-left: 8px;margin-right: 5px; margin-top: -5px">Vs.</span>
+        <img src="avatar.png" style="border-radius: 8px; height: 40px; width: 40px;" id="avatar2">
+    </div>
+    <div class="card2">
+      <span style="font-size: 35px;margin-top: -20px; margin-right: 8px;color: rgb(151, 223, 142);" id="count2" class="odometer">0</span>
+      <span style="font-size: 45px;" id="name2" onclick="searchChannel('id2')">Loading channel...</span>
+    </div>
+    <div class="card3">
+      <span style="font-size: 120px;" id="count3" class="odometer">0</span>
+      <div style="margin-left: -24px;">
+        <span style="color: rgb(174, 103, 196); font-size: 25px;">Sub Gap<iconify-icon icon="carbon:arrows-vertical" style="color: rgb(174, 103, 196); margin-top: 5px;margin-left: 6px; position:  absolute;"></iconify-icon></span>
+      </div>
+      <div class="card4" style="margin-top: 0px; text-align:center; font-size: 30px; color: cyan;">
+  <span id="passing-time">Passing in: calculating...</span>
+</div>
+    </div>
+  </body>
+  <script>
+const urlParams = new URLSearchParams(window.location.search);
+    var id1 = urlParams.get("id1") || "UCVKChdTNU4tiSVv0-HL3J3w";
+    var id2 = urlParams.get("id2") || "UCpf1b3b91liW2T55js7_U3Q";
+    var count = 0;
+
+ fetch(`https://mixerno.space/api/youtube-channel-counter/user/${id1}`)
+  .then((res) => res.json())
+  .then((data) => {
+    const nameEl = document.getElementById("name1");
+    const avatarEl = document.getElementById("avatar1");
+
+    nameEl.textContent = data.user[0].count;
+    avatarEl.crossOrigin = "anonymous";
+    avatarEl.src = data.user[1].count;
+
+    avatarEl.onload = () => {
+      const color = getDominantColor(avatarEl);
+      nameEl.style.color = color;
+    };
+  });
+
+      function data() {
+      fetch(`https://subscribercount.app/api/get?platform=youtube&type=channel&id=${id1}`)
+        .then((res) => res.json())
+        .then((data) => {
+          console.log(data);
+          count = data.estSubCount;
+        });
+    }
+
+fetch(`https://mixerno.space/api/youtube-channel-counter/user/${id2}`)
+  .then((res) => res.json())
+  .then((data) => {
+    const nameEl = document.getElementById("name2");
+    const avatarEl = document.getElementById("avatar2");
+
+    nameEl.textContent = data.user[0].count;
+    avatarEl.crossOrigin = "anonymous";
+    avatarEl.src = data.user[1].count;
+
+    avatarEl.onload = () => {
+      const color = getDominantColor(avatarEl);
+      nameEl.style.color = color;
+    };
+  });
+
+      function data1() {
+      fetch(`https://subscribercount.app/api/get?platform=youtube&type=channel&id=${id2}`)
+        .then((res) => res.json())
+        .then((data) => {
+          console.log(data);
+          count2 = data.estSubCount;
+        });
+    }
+
+let minStartCount1 = null;
+let minStartCount2 = null;
+let minStartTime = Date.now();
+
+function estimatePassingTimeMinutely() {
+  if (minStartCount1 === null || minStartCount2 === null) return;
+
+  const now = Date.now();
+  const elapsedMinutes = (now - minStartTime) / (1000 * 60);
+
+  if (elapsedMinutes < 0.1) return; // wait ~6s before calculating
+
+  const gain1PerMin = (count - minStartCount1) / elapsedMinutes;
+  const gain2PerMin = (count2 - minStartCount2) / elapsedMinutes;
+
+  const currentGap = count - count2;
+  const gapClosingRatePerMin = gain2PerMin - gain1PerMin; // positive means channel 2 is catching up
+
+  if (gapClosingRatePerMin > 0) {
+    const minutesToPass = Math.abs(currentGap / gapClosingRatePerMin);
+    const passDate = new Date(now + minutesToPass * 60 * 1000);
+
+    let options = { 
+      weekday: 'long', 
+      month: 'long', 
+      day: 'numeric', 
+      hour: '2-digit', 
+      minute: '2-digit', 
+      second: '2-digit' 
+    };
+
+    if (minutesToPass > (60 * 24 * 180)) { // > 6 months
+      options.year = 'numeric';
+    }
+
+    document.getElementById("passing-time").textContent =
+      "Passing in: " + passDate.toLocaleString(undefined, options);
+  } else {
+    document.getElementById("passing-time").textContent = 
+      "Passing in: never (based on minutely gains)";
+  }
+}
+
+// Reset baseline every minute to keep it fresh
+setInterval(() => {
+  minStartCount1 = count;
+  minStartCount2 = count2;
+  minStartTime = Date.now();
+}, 1000 * 60);
+
+// Your main loop
+setInterval(() => {
+  data();
+  data1();
+  render();
+}, 2000);
+
+setInterval(() => {
+  estimatePassingTimeMinutely();
+}, 5000);
+    
+    function render() {
+      document.getElementById("count1").innerHTML = count;
+      document.getElementById("count2").innerHTML = count2;
+      document.getElementById("count3").innerHTML = count - count2;
+    };
+
+function searchChannel(which) {
+  const promptValue = window.prompt("Enter channel Name, ID, or URL.");
+  if (!promptValue) return;
+
+  fetch(`https://livecounts.xyz/api/youtube-live-subscriber-count/search/${promptValue}`)
+    .then(res => res.json())
+    .then(data => {
+      const newId = data.results[0].id;
+      const urlParams = new URLSearchParams(window.location.search);
+
+      urlParams.set(which, newId);
+
+      const finalId1 = urlParams.get("id1") || "";
+      const finalId2 = urlParams.get("id2") || "";
+
+      const newUrl = `${window.location.pathname}?id1=${finalId1}&id2=${finalId2}`;
+      window.location.href = newUrl;
+    })
+    .catch(err => {
+      console.error("Search failed:", err);
+      alert("Could not find channel. Try again.");
+    });
+}
+
+function getDominantColor(img) {
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
+  canvas.width = img.naturalWidth;
+  canvas.height = img.naturalHeight;
+  ctx.drawImage(img, 0, 0);
+
+  const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+  const colorCount = {};
+  let bestColor = null;
+  let bestScore = -1;
+
+  for (let i = 0; i < imageData.length; i += 4) {
+    const r = imageData[i];
+    const g = imageData[i + 1];
+    const b = imageData[i + 2];
+    const a = imageData[i + 3];
+    if (a < 128) continue;
+
+    const brightness = (r + g + b) / 3;
+    if (brightness < 40 || brightness > 220) continue;
+
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    const saturation = max === 0 ? 0 : (max - min) / max;
+    if (saturation < 0.25) continue;
+
+    const key = `${r},${g},${b}`;
+    colorCount[key] = (colorCount[key] || 0) + 1;
+
+    const score = colorCount[key] * saturation;
+
+    if (score > bestScore) {
+      bestScore = score;
+      bestColor = [r, g, b];
+    }
+  }
+
+  if (!bestColor) return "rgb(255, 255, 255)";
+
+  return `rgb(${bestColor[0]}, ${bestColor[1]}, ${bestColor[2]})`;
+}
+  </script>
+</html>
